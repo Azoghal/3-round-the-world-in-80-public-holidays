@@ -32,7 +32,7 @@ def draw_graph_multipartite(graph):
 
     # Draw the graph
     plt.figure(figsize=(12, 8))
-    nx.draw(graph, pos=pos, with_labels=True, font_weight='bold', node_size=500)
+    nx.draw(graph, pos=pos, with_labels=False, font_weight='bold', node_size=10)
     # TODO add the dates below each row
     plt.show()
 

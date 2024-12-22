@@ -13,14 +13,12 @@
 import parse
 import graph_builder
 import graph_drawer
-
+import path_finder
 
 def main():
     # Example usage:
-    filepath = "public_holidays_small.txt"  # Replace with your file path
+    filepath = "public_holidays.txt"  # Replace with your file path
     countries_by_date, country_set = parse.parse_country_data(filepath)
-
-    print(f"the countries by date: {countries_by_date}")
 
     # sanity check that the map is sensible
     # query_date=input("What date would you like to check? (MMM-DD) ")
@@ -33,7 +31,13 @@ def main():
     print(f"node count: {graph.number_of_nodes()}")
     print(f"edge count: {graph.number_of_edges()}")
 
-    graph_drawer.draw_graph_multipartite(graph)
+    # graph_drawer.draw_graph_multipartite(graph)
+
+    longest_path = path_finder.find_longest_overall(graph)
+    
+    print("hopefully foind you the longest path")
+
+    print(f"path length: {len(longest_path)}")
 
 if __name__ == "__main__":
     main()

@@ -89,12 +89,16 @@ def build_graph(countries_by_date: Dict[str, list[str]]) -> nx.Graph:
             G.add_node(node)
             nodes_as_added[node.full_name] = node
 
-    # TODO this sorting will not be correct when over many months
     # Create edges between countries on consecutive dates
-    dates = sorted(list(countries_by_date.keys()))
-    for i in range(len(dates) - 1):
-        current_date = dates[i]
-        next_date = dates[i + 1]
+    # todo fix this this is horrible
+    days_of_year = sorted([date_to_day_of_year(key) for key in countries_by_date.keys()])
+    print(days_of_year)
+
+    for i in range(len(days_of_year)-1):
+        current_day = days_of_year[i]
+        current_date = day_of_year_to_date(current_day)
+        next_day = days_of_year[i+1]
+        next_date = day_of_year_to_date(next_day)
         for current_country in countries_by_date[current_date]:
             for next_country in countries_by_date[next_date]:
                 current_node = nodes_as_added[CountryNode.full_name(current_date, current_country)]
@@ -108,13 +112,15 @@ def build_graph(countries_by_date: Dict[str, list[str]]) -> nx.Graph:
     G.add_node(end_node)
 
     # Connect start node to all countries on the first date
-    for country in countries_by_date[dates[0]]:
-        country_node = nodes_as_added[CountryNode.full_name(dates[0], country)]
+    first_date = day_of_year_to_date(days_of_year[0])
+    for country in countries_by_date[first_date]:
+        country_node = nodes_as_added[CountryNode.full_name(first_date, country)]
         G.add_edge(start_node, country_node)
 
     # Connect all countries on the last date to the end node
-    for country in countries_by_date[dates[-1]]:
-        country_node = nodes_as_added[CountryNode.full_name(dates[-1], country)]
+    last_date = day_of_year_to_date(days_of_year[-1])
+    for country in countries_by_date[last_date]:
+        country_node = nodes_as_added[CountryNode.full_name(last_date, country)]
         G.add_edge(country_node, end_node)
 
     return G
@@ -127,7 +133,7 @@ def build_graph(countries_by_date: Dict[str, list[str]]) -> nx.Graph:
 
 # date helper
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 def date_to_day_of_year(date_str):
   """
@@ -144,4 +150,23 @@ def date_to_day_of_year(date_str):
     return date_obj.timetuple().tm_yday
   except ValueError:
     print(f"Invalid date format: {date_str}")
+    return None
+
+
+# in the year 2025
+def day_of_year_to_date(day_of_year):
+  """
+  Converts a day of the year (1-365) to a date string in the format 'MMM-DD'.
+
+  Args:
+    day_of_year: The day of the year as an integer (1-365).
+
+  Returns:
+    The date string in 'MMM-DD' format.
+  """
+  try:
+    date_obj = datetime(2025, 1, 1) + timedelta(days=day_of_year - 1)
+    return date_obj.strftime('%b-%d').lower()
+  except ValueError:
+    print(f"Invalid day of year: {day_of_year}")
     return None
