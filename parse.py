@@ -34,9 +34,9 @@ def parse_country_data(filepath: str) -> tuple[Dict[str, list[str]], set]:
 
                 day_of_year = line_parts[0].strip()
 
-                countries_part = line_parts[1]
-                countries = countries_part.split(",")
+                countries = line_parts[1:]
                 countries_stripped = [country.strip() for country in countries]
+                print(f"{countries} => {countries_stripped}")
 
                 countries_by_date[day_of_year.lower()] = countries_stripped
                 all_countries.update(countries_stripped)

@@ -14,12 +14,13 @@ import parse
 import graph_builder
 import graph_drawer
 
-# %%
 
 def main():
     # Example usage:
-    filepath = "public_holidays.txt"  # Replace with your file path
+    filepath = "public_holidays_small.txt"  # Replace with your file path
     countries_by_date, country_set = parse.parse_country_data(filepath)
+
+    print(f"the countries by date: {countries_by_date}")
 
     # sanity check that the map is sensible
     # query_date=input("What date would you like to check? (MMM-DD) ")
@@ -32,7 +33,7 @@ def main():
     print(f"node count: {graph.number_of_nodes()}")
     print(f"edge count: {graph.number_of_edges()}")
 
-    graph_drawer.draw_graph_simple(graph)
+    graph_drawer.draw_graph_multipartite(graph)
 
 if __name__ == "__main__":
     main()
