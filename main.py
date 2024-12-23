@@ -26,18 +26,38 @@ def main():
     #     print(f"Holidays: {countries_by_date[query_date.lower()]}")
 
     # do what we actually want to do
-    graph = graph_builder.build_graph(countries_by_date)
+    graph = graph_builder.build_basic_multipartite_graph(countries_by_date)
 
     print(f"node count: {graph.number_of_nodes()}")
     print(f"edge count: {graph.number_of_edges()}")
 
+    # build an unweighted multipartite graph where each layer is fully connected with it's neighbour layers
+    # edges represent that it's possible to travel and end up in a country that's got a public holiday
+    # on the next day
     # graph_drawer.draw_graph_multipartite(graph)
 
-    longest_path = path_finder.find_longest_overall(graph)
+    length, path_doys = path_finder.find_longest_doy_sequence(graph)
     
     print("hopefully foind you the longest path")
 
-    print(f"path length: {len(longest_path)}")
+    print(f"path length: {length}")
+
+    print(f"path days: {path_doys}")
+
+    print(f"starting: {path_doys[0]}\nending: {path_doys[:-1]}")
+
+    # now we have the longest day sequence, we can build a different weighted dag to find
+    # the shortest route for that sequence
+
+    # TODO do it with random weights, then do it based on distance from capitals
+
+    subgraph_countries_by_date =  {doy: countries for doy, countries in countries_by_date.items() if doy in path_doys}
+
+    # TODO add an option so that we include the start and end nodes?
+    subgraph = graph_builder.build_basic_multipartite_graph(subgraph_countries_by_date, add_aux_nodes=True, df=graph_builder.random_distance)
+
+    graph_drawer.draw_graph_multipartite(subgraph)
+
 
 if __name__ == "__main__":
     main()
