@@ -17,7 +17,7 @@ import path_finder
 
 def main():
     # Example usage:
-    filepath = "public_holidays.txt"  # Replace with your file path
+    filepath = "public_holidays_small.txt"  # Replace with your file path
     countries_by_date, country_set = parse.parse_country_data(filepath)
 
     # sanity check that the map is sensible
@@ -26,7 +26,7 @@ def main():
     #     print(f"Holidays: {countries_by_date[query_date.lower()]}")
 
     # do what we actually want to do
-    graph = graph_builder.build_basic_multipartite_graph(countries_by_date)
+    graph, _ = graph_builder.build_basic_multipartite_graph(countries_by_date)
 
     print(f"node count: {graph.number_of_nodes()}")
     print(f"edge count: {graph.number_of_edges()}")
@@ -54,9 +54,23 @@ def main():
     subgraph_countries_by_date =  {doy: countries for doy, countries in countries_by_date.items() if doy in path_doys}
 
     # TODO add an option so that we include the start and end nodes?
-    subgraph = graph_builder.build_basic_multipartite_graph(subgraph_countries_by_date, add_aux_nodes=True, df=graph_builder.random_distance)
+    subgraph, aux_nodes = graph_builder.build_basic_multipartite_graph(subgraph_countries_by_date, add_aux_nodes=True, df=graph_builder.random_distance)
 
+    if aux_nodes is None:
+        print("expected aux nodes")
+        return
+    
+    source, sink = aux_nodes
     graph_drawer.draw_graph_multipartite(subgraph)
+
+    graph_drawer.draw_graph_multipartite_weighted(subgraph)
+
+    # find the minimum path
+
+    shortest_path_length, shortest_path_nodes = path_finder.find_shortest_path_source_to_sink(subgraph, source=source, sink=sink)
+
+    print(f"found shortest path of length {shortest_path_length}")
+    print(f"path: {shortest_path_nodes}")
 
 
 if __name__ == "__main__":

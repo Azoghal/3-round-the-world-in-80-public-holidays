@@ -32,11 +32,11 @@ class CountryNode:
         self.is_end = is_end
 
 
-    # def __key(self):
-    #     return (self.date, self.country)
+    def __key(self):
+        return (self.date, self.country)
 
-    # def __hash__(self):
-    #     return hash(self.__key())
+    def __hash__(self):
+        return hash(self.__key())
 
     def __str__(self):
         """Returns a string representation of the node."""

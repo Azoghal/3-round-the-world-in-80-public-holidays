@@ -15,7 +15,7 @@
 # we have a smaller example to test with that runs from Jan-09 to Jan-17
 
 import networkx as nx
-from typing import Dict
+from typing import Dict, Optional
 from country_node import CountryNode,  START_INDEX, END_INDEX
 import random
 
@@ -39,7 +39,7 @@ def random_distance(node_1:CountryNode, node_2:CountryNode):
     return random.uniform(0.5, 1.5)
 
 
-def build_basic_multipartite_graph(countries_by_day_of_year: Dict[int, list[str]], add_aux_nodes=False, df=constant_distance) -> nx.Graph:
+def build_basic_multipartite_graph(countries_by_day_of_year: Dict[int, list[str]], add_aux_nodes=False, df=constant_distance) -> tuple[nx.Graph, Optional[tuple[CountryNode, CountryNode]]]:
     G = nx.DiGraph()
 
     # map of (day_of_year, country) to node created
@@ -55,11 +55,7 @@ def build_basic_multipartite_graph(countries_by_day_of_year: Dict[int, list[str]
             nodes_as_added[(day_of_year, country)] = node
 
     # Create edges between countries on consecutive dates
-    # todo fix this this is horrible
-    days_of_year = range(1,366) # 0..366 
-    if len(countries_by_day_of_year.keys()) < len(days_of_year):
-        print("not a whole year, finding days")
-        days_of_year = [day_of_year for day_of_year in countries_by_day_of_year.keys()]
+    days_of_year = [day_of_year for day_of_year in countries_by_day_of_year.keys()]
 
     for current_day, next_day in overlapping_pairs(days_of_year): 
         for current_country in countries_by_day_of_year[current_day]:
@@ -68,6 +64,7 @@ def build_basic_multipartite_graph(countries_by_day_of_year: Dict[int, list[str]
                 next_node = nodes_as_added[next_day, next_country]
                 G.add_edge(current_node, next_node, weight=df(current_node, next_node))
 
+    aux_nodes = None
     if add_aux_nodes:
         # Add start and end nodes
         start_node = CountryNode("START", START_INDEX, is_start=True)
@@ -75,26 +72,21 @@ def build_basic_multipartite_graph(countries_by_day_of_year: Dict[int, list[str]
         G.add_node(start_node)
         G.add_node(end_node)
 
+        aux_nodes = (start_node, end_node)
+
         # Connect start node to all countries on the first date
         first_date = days_of_year[0]
         for country in countries_by_day_of_year[first_date]:
             country_node = nodes_as_added[(first_date, country)]
-            G.add_edge(start_node, country_node)
+            G.add_edge(start_node, country_node, weight=0)
 
         # Connect all countries on the last date to the end node
         last_date = days_of_year[-1]
         for country in countries_by_day_of_year[last_date]:
             country_node = nodes_as_added[(last_date, country)]
-            G.add_edge(country_node, end_node)
+            G.add_edge(country_node, end_node, weight=0)
 
-    return G
-
-
-# Think the easy approach is to:
-# - give each node the name MMM-DD-<CountryName>
-# - add all those 
-
-
+    return G, aux_nodes
 
 def overlapping_pairs(iterable):
     for i in range(len(iterable) - 1):
