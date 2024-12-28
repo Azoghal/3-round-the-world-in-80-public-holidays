@@ -40,9 +40,7 @@ def random_distance(node_1:CountryNode, node_2:CountryNode):
 
 def lookup_distance(distance_matrix: Dict[str, Dict[str, float]]):
     def inner(node_1:CountryNode, node_2: CountryNode):
-        print(f"distance for {node_1.country}, {node_2.country}: ", end="")
         distance = distance_matrix[node_1.country][node_2.country] 
-        print(f"{distance}")
         return distance
     return inner
 

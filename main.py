@@ -18,7 +18,7 @@ import geo
 
 def main():
     # Example usage:
-    filename = "public_holidays_small"  # Replace with your file path
+    filename = "public_holidays"  # Replace with your file path
     source_filename = filename+".txt"
     distances_filename = filename+"_distances.pkl"
     countries_by_date, country_set = parse.parse_country_data(source_filename)

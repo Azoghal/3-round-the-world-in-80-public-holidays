@@ -35,7 +35,7 @@ def create_distance_matrix(country_set, filename:str):
             distances[end][start] = distance
 
     print("writing to file")
-    write_distance_matrix(filename+".pkl", distances)
+    write_distance_matrix(filename, distances)
     print("complete")
 
     return distances

@@ -87,9 +87,7 @@ def draw_graph_multipartite_bold_path(graph: nx.DiGraph, path:list[any]):
     path_edges = [v for v in zip(path[:-1], path[1:])]
     print(path_edges)
     def get_edge_width(edge):
-        print(edge)
         if edge in path_edges:  # Check if edge is on the path
-            print(f"{edge} in {path_edges}") 
             return  3  # Thicker for path edges
         else:
             return 0.1
