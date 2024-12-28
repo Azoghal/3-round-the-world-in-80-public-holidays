@@ -60,3 +60,44 @@ def draw_graph_multipartite_weighted(graph: nx.DiGraph):
     # width=normalized_weights
     nx.draw(graph, pos=pos, with_labels=False, font_weight='bold', node_size=10, edge_color=edge_colors)
     plt.show()
+
+
+# sort type annotation
+def draw_graph_multipartite_bold_path(graph: nx.DiGraph, path:list[any]):
+    # Assign layer (date) to each node
+    for node in graph.nodes:
+        assert(isinstance(node, CountryNode))
+        graph.nodes[node]['layer'] = node.day_of_year
+
+    # Use multipartite layout
+    pos = nx.multipartite_layout(graph, subset_key='layer') 
+
+
+    edge_weights = nx.get_edge_attributes(graph, 'weight')
+
+    min_weight = min(edge_weights.values())
+    max_weight = max(edge_weights.values())
+    normalized_weights = [(w - min_weight) / (max_weight - min_weight) for w in edge_weights.values()]
+
+    # Create a colormap based on edge weights
+    edge_colors = [plt.cm.plasma(w) for w in normalized_weights] 
+
+      # Differentiate edge width for path edges
+    
+    path_edges = [v for v in zip(path[:-1], path[1:])]
+    print(path_edges)
+    def get_edge_width(edge):
+        print(edge)
+        if edge in path_edges:  # Check if edge is on the path
+            print(f"{edge} in {path_edges}") 
+            return  3  # Thicker for path edges
+        else:
+            return 0.1
+        
+    edge_widths = [get_edge_width(edge) for edge in graph.edges]
+        
+    # Draw the graph
+    plt.figure(figsize=(12, 8))
+    # width=normalized_weights
+    nx.draw(graph, pos=pos, with_labels=False, font_weight='bold', node_size=10, width=edge_widths)
+    plt.show()

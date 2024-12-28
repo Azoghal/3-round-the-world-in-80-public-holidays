@@ -17,7 +17,7 @@ import path_finder
 
 def main():
     # Example usage:
-    filepath = "public_holidays_small.txt"  # Replace with your file path
+    filepath = "public_holidays.txt"  # Replace with your file path
     countries_by_date, country_set = parse.parse_country_data(filepath)
 
     # sanity check that the map is sensible
@@ -71,6 +71,8 @@ def main():
 
     print(f"found shortest path of length {shortest_path_length}")
     print(f"path: {shortest_path_nodes}")
+
+    graph_drawer.draw_graph_multipartite_bold_path(subgraph, shortest_path_nodes)
 
 
 if __name__ == "__main__":
