@@ -5,18 +5,21 @@ from geopy.geocoders import Nominatim
 from geopy.distance import geodesic
 import pickle
 
-def main():
-    filepath="public_holidays_small.txt"
-    _, country_set = parse.parse_country_data(filepath)
-
-    print(f"the countries {country_set}")
+def create_distance_matrix(country_set, filename:str):
 
     geo = Nominatim(user_agent="azoghal/round-the-world")
 
     distances = {}
+    locations = {}
     
     for country in country_set:
-        distances[country] = {}
+        try:
+            print(f"requesting location for {country}")
+            location = geo.geocode(f"{country}", timeout=None)
+            locations[country] = location
+            distances[country] = {}
+        except Exception as e:
+            print(f"An error occurred finding location for {country}: {e}")
 
     for start in country_set:
         for end in country_set:
@@ -25,55 +28,36 @@ def main():
                 distances[end][start] = 0
             if end in distances[start]:
                 continue
-            distance = distance_countries(geo, start, end)
+            print(f"calculating distance {start}->{end}",end="")
+            distance = distance_countries(locations[start], locations[end])
+            print(f": {distance}")
             distances[start][end] = distance
             distances[end][start] = distance
 
-    print(f"{distances}")
-
     print("writing to file")
+    write_distance_matrix(filename+".pkl", distances)
+    print("complete")
 
-    write_distance_matrix(distances)
+    return distances
 
-    print("loading distances again")
+def distance_countries(loc1, loc2):
+    return geodesic((loc1.latitude, loc1.longitude), (loc2.latitude, loc2.longitude)).kilometers
 
-    loaded_distances = load_distance_matrix()
-
-    print("loaded distances")
-
-    print(loaded_distances)
-
-    
-def distance_countries(geo, country_one, country_two):
-    print(f"requesting distance {country_one}->{country_two}")
-    try:
-        loc1 = geo.geocode(f"{country_one}", timeout=None)
-        loc2 = geo.geocode(f"{country_two}", timeout=None)
-
-        if loc1 and loc2:
-            return geodesic((loc1.latitude, loc1.longitude), (loc2.latitude, loc2.longitude)).kilometers
-        else:
-            print(f"Could not find locations for {country_one} or {country_two}")
-            return None
-
-    except Exception as e:
-        print(f"An error occurred: {e}")
-        return None
-    
-
-
-def write_distance_matrix(distances, filename="country_distances.pkl"):
+def write_distance_matrix(filepath: str, distances):
+    if not filepath.endswith(".pkl"):
+        print(f"destination filepath {filepath} does not have pkl extension")
+        filepath = filepath + ".pkl"
     # Save the distance matrix to a file using pickle
-    with open(filename, "wb") as f:
+    with open(filepath, "wb") as f:
         pickle.dump(distances, f)
 
-def load_distance_matrix(filename="country_distances.pkl"):
+def load_distance_matrix(filepath:str):
+    if not filepath.endswith(".pkl"):
+        print(f"source filepath {filepath} not .pkl when expected")
     try:
-        with open(filename, "rb") as f:
+        with open(filepath, "rb") as f:
             distances = pickle.load(f)
         return distances
     except FileNotFoundError:
-        print(f"File '{filename}' not found")
+        print(f"File '{filepath}' not found")
         return None
-
-main()

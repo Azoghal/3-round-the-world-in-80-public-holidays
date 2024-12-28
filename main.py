@@ -14,11 +14,14 @@ import parse
 import graph_builder
 import graph_drawer
 import path_finder
+import geo
 
 def main():
     # Example usage:
-    filepath = "public_holidays.txt"  # Replace with your file path
-    countries_by_date, country_set = parse.parse_country_data(filepath)
+    filename = "public_holidays_small"  # Replace with your file path
+    source_filename = filename+".txt"
+    distances_filename = filename+"_distances.pkl"
+    countries_by_date, country_set = parse.parse_country_data(source_filename)
 
     # sanity check that the map is sensible
     # query_date=input("What date would you like to check? (MMM-DD) ")
@@ -49,12 +52,18 @@ def main():
     # now we have the longest day sequence, we can build a different weighted dag to find
     # the shortest route for that sequence
 
-    # TODO do it with random weights, then do it based on distance from capitals
-
     subgraph_countries_by_date =  {doy: countries for doy, countries in countries_by_date.items() if doy in path_doys}
 
-    # TODO add an option so that we include the start and end nodes?
-    subgraph, aux_nodes = graph_builder.build_basic_multipartite_graph(subgraph_countries_by_date, add_aux_nodes=True, df=graph_builder.random_distance)
+    distance_matrix = geo.load_distance_matrix(distances_filename)
+    if distance_matrix is None:
+        # file not found
+        print(f"distances file not found, creating")
+        distance_matrix = geo.create_distance_matrix(country_set, distances_filename)
+
+    lookup_df = graph_builder.lookup_distance(distance_matrix)
+
+    # todo do it from distances
+    subgraph, aux_nodes = graph_builder.build_basic_multipartite_graph(subgraph_countries_by_date, add_aux_nodes=True, df=lookup_df)
 
     if aux_nodes is None:
         print("expected aux nodes")

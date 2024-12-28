@@ -38,6 +38,13 @@ def constant_distance(node_1:CountryNode, node_2:CountryNode)->float:
 def random_distance(node_1:CountryNode, node_2:CountryNode):
     return random.uniform(0.5, 1.5)
 
+def lookup_distance(distance_matrix: Dict[str, Dict[str, float]]):
+    def inner(node_1:CountryNode, node_2: CountryNode):
+        print(f"distance for {node_1.country}, {node_2.country}: ", end="")
+        distance = distance_matrix[node_1.country][node_2.country] 
+        print(f"{distance}")
+        return distance
+    return inner
 
 def build_basic_multipartite_graph(countries_by_day_of_year: Dict[int, list[str]], add_aux_nodes=False, df=constant_distance) -> tuple[nx.Graph, Optional[tuple[CountryNode, CountryNode]]]:
     G = nx.DiGraph()
